@@ -282,3 +282,6 @@ dialog.sheet form { padding: 20px 20px 16px; }
 .kat-knapper { display: flex; gap: 2px; }
 .kat-knapper .btn-small { min-height: 40px; padding: 4px 10px; }
 .tom-kat { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* Kalender på iPhone */
+.kal-nød { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
