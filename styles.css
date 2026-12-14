@@ -97,6 +97,7 @@ h3 { font-size: 15px; font-weight: 700; color: var(--ink); }
   box-shadow: var(--shadow); padding: 18px;
 }
 .card + .card { margin-top: 12px; }
+.grid-2 > .card { margin-top: 0; } /* gitteret styrer selv afstanden */
 
 /* Svaret øverst */
 .svar { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
