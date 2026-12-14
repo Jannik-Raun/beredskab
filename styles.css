@@ -285,7 +285,6 @@ dialog.sheet form { padding: 20px 20px 16px; }
 
 /* Kalender på iPhone */
 .kal-nød { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
-.kal-trin { padding-left: 22px; margin: 4px 0 4px; display: grid; gap: 6px; font-size: 15px; color: var(--ink-2); }
 .version { text-align: center; font-size: 12px; color: var(--muted); margin-top: 24px; }
 .kal-liste { list-style: none; max-height: 34vh; overflow-y: auto; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); margin: 8px 0; }
 .kal-liste li { display: grid; grid-template-columns: 96px 1fr; gap: 2px 10px; padding: 8px 10px; border-top: 1px solid var(--line); font-size: 14px; }
