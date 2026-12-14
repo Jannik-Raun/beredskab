@@ -29,7 +29,7 @@ Ting uden holdbarhedsdato, fx powerbanks, kan få et **eftersyn** hver 1., 3., 6
 
 SMS og automatisk mail kræver en server, der kører hver dag. Appen bruger i stedet:
 
-1. **Kalenderen på telefonen** (primær). Under Mere trykker du "Læg påmindelser i kalenderen". Appen laver en kalenderfil med én påmindelse pr. vare, X dage før udløb (standard 60), plus et månedligt "Tjek dit beredskab". Kalenderen giver en notifikation, også når appen er lukket. Appen husker, hvilke påmindelser der allerede er lagt ind, så du kun får de nye næste gang.
+1. **Kalenderen på telefonen** (primær). Under Mere trykker du "Læg påmindelser i kalenderen". Appen laver en kalenderfil med én påmindelse pr. vare, X dage før udløb (standard 60), plus et månedligt tjek. Alle påmindelser ligger kl. 9.00, og titlen starter med **Beredskab:**, fx "Beredskab: Udskift Makrel i tomat". Søg efter "Beredskab" i kalenderen for at finde dem. Kalenderen giver en notifikation, også når appen er lukket. Appen husker, hvilke påmindelser der allerede er lagt ind, så du kun får de nye næste gang.
    **iPhone, appen på hjemmeskærmen:** Tryk **Send på mail**, send filen til dig selv, åbn mailen, tryk på filen, og tryk **Tilføj alle**. iPhone tillader ikke, at en app på hjemmeskærmen åbner kalenderfilen direkte.
    **iPhone i Safari:** Tryk **Åbn i Kalender** og derefter **Tilføj alle**.
 2. **Send status på mail**. Åbner din mailapp med en færdig oversigt til din egen adresse.

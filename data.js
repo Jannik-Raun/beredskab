@@ -7,7 +7,7 @@
    Punkter markeret valgfri: true er ekstra forslag (bl.a. BoGodt #1 2025). */
 
 /* Versionsnummer, vises nederst under Mere. Tæl op ved hver udgivelse, sammen med CACHE i sw.js. */
-var APP_VERSION = 8;
+var APP_VERSION = 9;
 
 var KATEGORIER = [
   { key: 'vand', navn: 'Drikkevand' },

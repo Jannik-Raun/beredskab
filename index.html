@@ -221,17 +221,10 @@
         <div class="streg"></div>
       </div>
       <p class="lead" id="kalAntal"></p>
-      <!-- Safari: filen kan åbnes direkte -->
-      <div id="kalSafari">
-        <div class="btn-row"><button type="button" class="btn btn-primary" data-action="kal-aabn">Åbn i Kalender</button></div>
-        <p class="hint" style="margin-top:8px">Tryk derefter <b>Tilføj alle</b>. iPhone bruger din standardkalender. Den vælger du under <b>Indstillinger → Apps → Kalender → Standardkalender</b>.</p>
-        <div class="kal-nød">
-          <p class="hint"><b>Virker det ikke?</b> Send filen til dig selv på mail. Åbn mailen, tryk på filen, og tryk <b>Tilføj alle</b>.</p>
-          <div class="btn-row"><button type="button" class="btn btn-secondary" data-action="kal-mail">Send på mail</button></div>
-        </div>
-      </div>
+      <ul class="kal-liste" id="kalListe"></ul>
+      <p class="hint" style="margin-bottom:12px">Søg efter <b>Beredskab</b> i Kalender-appen for at finde dem.</p>
       <!-- Appen på hjemmeskærmen: iPhone tillader ikke at åbne filen direkte, så den sendes på mail -->
-      <div id="kalHjem" hidden>
+      <div id="kalHjem">
         <ol class="kal-trin">
           <li>Tryk <b>Send på mail</b>, og vælg <b>Mail</b>.</li>
           <li>Send mailen til dig selv.</li>
@@ -239,6 +232,11 @@
         </ol>
         <p class="hint" style="margin-top:8px"><b>Bestemt kalender?</b> iPhone lægger påmindelserne i din standardkalender. Vælg den først under <b>Indstillinger → Apps → Kalender → Standardkalender</b>.</p>
         <div class="btn-row"><button type="button" class="btn btn-primary" data-action="kal-mail">Send på mail</button></div>
+      </div>
+      <!-- Kun i Safari: her kan filen åbnes direkte. Appen på hjemmeskærmen tillader det ikke. -->
+      <div id="kalSafari" class="kal-nød" hidden>
+        <p class="hint"><b>Bruger du Safari?</b> Så kan du også åbne filen direkte og trykke <b>Tilføj alle</b>.</p>
+        <div class="btn-row"><button type="button" class="btn btn-secondary" data-action="kal-aabn">Åbn i Kalender</button></div>
       </div>
       <div class="sheet-actions">
         <span class="spacer"></span>
