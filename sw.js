@@ -6,7 +6,10 @@ var FILER = ['./', 'index.html', 'styles.css', 'app.js', 'data.js', 'manifest.we
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILER); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    // cache: 'reload' springer browserens egen cache over, så en ny version ikke får gamle filer med
+    return c.addAll(FILER.map(function (f) { return new Request(f, { cache: 'reload' }); }));
+  }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
@@ -23,7 +26,7 @@ self.addEventListener('fetch', function (e) {
   var noegle = req.mode === 'navigate' ? 'index.html' : req;
   e.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(noegle, { ignoreSearch: true }).then(function (cached) {
-      var net = fetch(req).then(function (res) {
+      var net = fetch(req, { cache: 'no-cache' }).then(function (res) {
         if (res && res.ok) c.put(noegle, res.clone());
         return res;
       }).catch(function () { return cached; });

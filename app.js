@@ -926,8 +926,8 @@
         return '<li><span class="num">' + esc(fmtDato(e.dato)) + '</span><b>' + esc(e.titel) + '</b>' + (e.rrule ? '<small>Hver måned</small>' : '') + '</li>';
       }).join('');
       var hjem = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+      // Mail virker begge steder og vises altid. "Åbn i Kalender" virker kun i Safari.
       document.getElementById('kalSafari').hidden = hjem;
-      document.getElementById('kalHjem').hidden = !hjem;
       kalenderDialog.showModal();
       return;
     }
