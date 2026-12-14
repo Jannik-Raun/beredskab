@@ -921,6 +921,9 @@
     if (erIOS) {
       kalVenter = events;
       document.getElementById('kalAntal').textContent = events.length + (events.length === 1 ? ' påmindelse' : ' påmindelser') + ' er klar.';
+      var hjem = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+      document.getElementById('kalSafari').hidden = hjem;
+      document.getElementById('kalHjem').hidden = !hjem;
       kalenderDialog.showModal();
       return;
     }
@@ -954,7 +957,7 @@
       kalVenter = null;
       kalenderDialog.close();
       markerEksporteret(ev).then(render);
-      toast('Vælg Mail, og send filen til dig selv');
+      toast('Åbn mailen, tryk på filen, og tryk "Tilføj alle"');
     });
   }
 
