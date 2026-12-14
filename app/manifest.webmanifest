@@ -1,0 +1,17 @@
+{
+  "name": "Beredskab",
+  "short_name": "Beredskab",
+  "description": "Overblik over dit hjemmeberedskab: hvad du har, hvad du mangler, og hvad der snart skal udskiftes.",
+  "lang": "da",
+  "start_url": "./#overblik",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EDF2EC",
+  "theme_color": "#102A1C",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

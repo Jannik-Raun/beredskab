@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Beredskab</title>
+  <meta name="description" content="Overblik over dit hjemmeberedskab: hvad du har, hvad du mangler, og hvad der snart skal udskiftes.">
+  <meta name="theme-color" content="#102A1C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Beredskab">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="appbar">
+    <div class="appbar-inner">
+      <div class="brand">Beredskab</div>
+      <nav class="tabs" aria-label="Hovedmenu">
+        <button class="tab" data-action="vis" data-view="overblik">Overblik</button>
+        <button class="tab" data-action="vis" data-view="lager">Lager</button>
+        <button class="tab" data-action="vis" data-view="tjekliste">Tjekliste</button>
+        <button class="tab" data-action="vis" data-view="mere">Mere</button>
+      </nav>
+      <button class="btn btn-primary btn-add" data-action="ny-vare" aria-label="Tilføj vare">+ Tilføj</button>
+    </div>
+  </header>
+
+  <main id="view" class="wrap" tabindex="-1"></main>
+
+  <!-- Tilføj / redigér vare -->
+  <dialog id="vareDialog" class="sheet">
+    <form id="vareForm" method="dialog" novalidate>
+      <div class="sheet-head">
+        <div class="label" id="vareDialogLabel">NY VARE</div>
+        <h2 id="vareDialogTitel">Tilføj vare</h2>
+        <div class="streg"></div>
+      </div>
+      <input type="hidden" name="id">
+      <label class="field">
+        <span>Navn</span>
+        <input name="navn" required maxlength="80" autocomplete="off" placeholder="Fx Makrel i tomat">
+      </label>
+      <label class="field">
+        <span>Hører til</span>
+        <select name="krav" id="kravSelect"></select>
+      </label>
+      <div class="row-2">
+        <label class="field">
+          <span>Antal</span>
+          <input name="antal" type="number" inputmode="decimal" min="0" step="any" value="1" required>
+        </label>
+        <label class="field" id="stoerrelseFelt">
+          <span>Mængde pr. stk. <em id="enhedTekst"></em></span>
+          <input name="stoerrelse" type="number" inputmode="decimal" min="0" step="any" value="1">
+        </label>
+        <label class="field" id="enhedFelt" hidden>
+          <span>Enhed</span>
+          <select name="enhed">
+            <option value="stk">stk.</option>
+            <option value="L">liter</option>
+            <option value="g">gram</option>
+            <option value="pakke">pakker</option>
+            <option value="kr">kr.</option>
+          </select>
+        </label>
+      </div>
+      <div class="minimum-boks" id="minimumFelt">
+        <label class="field">
+          <span>Minimum på lager <em id="minimumEnhed"></em></span>
+          <input name="minimum" type="number" inputmode="decimal" min="0" step="any" placeholder="0 = intet minimum">
+        </label>
+        <p class="hint">Du får besked, når du har mindre end minimum. Har du flere partier af samme vare, så opret et eget punkt på tjeklisten i stedet, så de tæller sammen.</p>
+      </div>
+      <div class="minimum-boks" id="kravMinimum" hidden>
+        <div class="minimum-linje">
+          <div>
+            <div class="field-label">Minimum på lager</div>
+            <div id="kravMinimumTekst" class="num"></div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-small" data-action="ret-krav-fra-vare">Ret minimum</button>
+        </div>
+        <p class="hint">Styres af punktet på tjeklisten, så alle varer under punktet tæller sammen.</p>
+      </div>
+      <label class="field">
+        <span>Holdbar til <em>(tom, hvis den ikke har en dato)</em></span>
+        <input name="udloeb" type="date">
+      </label>
+      <label class="check">
+        <input type="checkbox" name="hverdag">
+        <span>Jeg bruger den i hverdagen <em>(ellers er den kun til beredskab)</em></span>
+      </label>
+      <label class="field">
+        <span>Eftersyn <em>(fx oplad powerbank)</em></span>
+        <select name="eftersynMdr">
+          <option value="0">Intet eftersyn</option>
+          <option value="1">Hver måned</option>
+          <option value="3">Hver 3. måned</option>
+          <option value="6">Hver 6. måned</option>
+          <option value="12">Hvert år</option>
+        </select>
+      </label>
+      <div class="row-2">
+        <label class="field">
+          <span>Placering</span>
+          <input name="placering" maxlength="60" placeholder="Fx Kælder, reol 2" list="placeringer">
+          <datalist id="placeringer"></datalist>
+        </label>
+      </div>
+      <label class="field">
+        <span>Note</span>
+        <input name="note" maxlength="140" autocomplete="off">
+      </label>
+      <p class="hint" id="kravHint"></p>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-text danger" data-action="slet-vare" id="sletKnap" hidden>Slet</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-text" data-action="luk-dialog">Annullér</button>
+        <button type="submit" class="btn btn-primary">Gem</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Udskiftet -->
+  <dialog id="udskiftDialog" class="sheet">
+    <form id="udskiftForm" method="dialog" novalidate>
+      <div class="sheet-head">
+        <div class="label">UDSKIFTET</div>
+        <h2 id="udskiftTitel">Ny holdbarhed</h2>
+        <div class="streg"></div>
+      </div>
+      <input type="hidden" name="id">
+      <div class="row-2">
+        <label class="field">
+          <span>Ny holdbarhedsdato</span>
+          <input name="udloeb" type="date" required>
+        </label>
+        <label class="field">
+          <span>Antal</span>
+          <input name="antal" type="number" inputmode="decimal" min="0" step="any" required>
+        </label>
+      </div>
+      <div class="sheet-actions">
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-text" data-action="luk-dialog">Annullér</button>
+        <button type="submit" class="btn btn-primary">Gem</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Ret / tilføj punkt på tjeklisten -->
+  <dialog id="kravDialog" class="sheet">
+    <form id="kravForm" method="dialog" novalidate>
+      <div class="sheet-head">
+        <div class="label" id="kravDialogLabel">RET PUNKT</div>
+        <h2 id="kravDialogTitel">Punkt på tjeklisten</h2>
+        <div class="streg"></div>
+      </div>
+      <input type="hidden" name="key">
+      <p class="hint" id="kravOriginal" style="margin-bottom:14px"></p>
+      <label class="field">
+        <span>Navn</span>
+        <input name="navn" required maxlength="80" autocomplete="off" placeholder="Fx Rugbrød på dåse">
+      </label>
+      <label class="field">
+        <span>Kategori</span>
+        <select name="kat" id="kravKat"></select>
+      </label>
+      <label class="field">
+        <span>Mængden gælder</span>
+        <select name="type" id="kravType"></select>
+      </label>
+      <div class="row-2" id="kravMaengdeFelter">
+        <label class="field">
+          <span>Minimum</span>
+          <input name="maengde" type="number" inputmode="decimal" min="0" step="any">
+        </label>
+        <label class="field">
+          <span>Enhed</span>
+          <select name="enhed">
+            <option value="stk">stk.</option>
+            <option value="L">liter</option>
+            <option value="g">gram</option>
+            <option value="pakke">pakker</option>
+            <option value="kr">kr.</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint" id="kravBeregning" style="margin:-6px 0 12px"></p>
+      <label class="check">
+        <input type="checkbox" name="valgfri">
+        <span>Valgfrit <em>(tæller ikke med i procenten)</em></span>
+      </label>
+      <label class="field">
+        <span>Note <em>(vises på tjeklisten)</em></span>
+        <input name="hint" maxlength="200" autocomplete="off">
+      </label>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-text danger" data-action="krav-skjul" id="kravSkjulKnap">Skjul</button>
+        <button type="button" class="btn btn-text" data-action="krav-gendan" id="kravGendanKnap" hidden>Gendan</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-text" data-action="luk-dialog">Annullér</button>
+        <button type="submit" class="btn btn-primary">Gem</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input type="file" id="importFil" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
