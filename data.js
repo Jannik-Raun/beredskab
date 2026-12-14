@@ -6,6 +6,9 @@
    inkl. Fødevarestyrelsens forslag til mad for én person i tre døgn.
    Punkter markeret valgfri: true er ekstra forslag (bl.a. BoGodt #1 2025). */
 
+/* Versionsnummer, vises nederst under Mere. Tæl op ved hver udgivelse, sammen med CACHE i sw.js. */
+var APP_VERSION = 8;
+
 var KATEGORIER = [
   { key: 'vand', navn: 'Drikkevand' },
   { key: 'mad', navn: 'Mad' },

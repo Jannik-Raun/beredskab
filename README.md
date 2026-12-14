@@ -73,7 +73,7 @@ Koden ligger i git-repository'et [Jannik-Raun/beredskab](https://github.com/Jann
 4. Se ændringerne igennem, og merge pull requesten. Pages udgiver den nye version på ca. et minut.
 5. Telefonerne henter den nye version i baggrunden og bruger den ved næste åbning. Ingen data bliver rørt.
 
-Ændrer du i `app.js`, `data.js`, `index.html` eller `styles.css`, så tæl `CACHE`-versionen i `sw.js` én op (fx `beredskab-v2` → `beredskab-v3`). Så rydder telefonerne den gamle cache.
+Ændrer du i `app.js`, `data.js`, `index.html` eller `styles.css`, så tæl versionen én op begge steder: `APP_VERSION` i `data.js` og `CACHE` i `sw.js` (fx `8` og `beredskab-v8` → `9` og `beredskab-v9`). Så rydder telefonerne den gamle cache, og nederst under Mere kan du se, hvilken version telefonen kører.
 
 **Repository'et er offentligt.** Læg aldrig personlige data, backupfiler eller kildematerialet fra mappen `Input` i det.
 
