@@ -489,7 +489,8 @@
       '<p class="hint">Send linket til dem, der skal have appen. Hver person får sit eget lager på sin egen telefon.</p>' +
       '<div class="btn-row"><button class="btn btn-secondary" data-action="del-app">Del linket</button></div>' +
       '<p class="hint" style="margin-top:14px"><b>Installér på iPhone:</b> Åbn linket i Safari, tryk Del og vælg "Føj til hjemmeskærm".<br><b>Android:</b> Åbn i Chrome, tryk ⋮ og vælg "Installér app".</p>' +
-      '</section></div>';
+      '</section></div>' +
+      '<p class="version num">Version ' + APP_VERSION + '</p>';
     return h;
   }
 
@@ -921,6 +922,9 @@
     if (erIOS) {
       kalVenter = events;
       document.getElementById('kalAntal').textContent = events.length + (events.length === 1 ? ' påmindelse' : ' påmindelser') + ' er klar.';
+      var hjem = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+      document.getElementById('kalSafari').hidden = hjem;
+      document.getElementById('kalHjem').hidden = !hjem;
       kalenderDialog.showModal();
       return;
     }
@@ -954,7 +958,7 @@
       kalVenter = null;
       kalenderDialog.close();
       markerEksporteret(ev).then(render);
-      toast('Vælg Mail, og send filen til dig selv');
+      toast('Åbn mailen, tryk på filen, og tryk "Tilføj alle"');
     });
   }
 

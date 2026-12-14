@@ -30,7 +30,8 @@ Ting uden holdbarhedsdato, fx powerbanks, kan få et **eftersyn** hver 1., 3., 6
 SMS og automatisk mail kræver en server, der kører hver dag. Appen bruger i stedet:
 
 1. **Kalenderen på telefonen** (primær). Under Mere trykker du "Læg påmindelser i kalenderen". Appen laver en kalenderfil med én påmindelse pr. vare, X dage før udløb (standard 60), plus et månedligt "Tjek dit beredskab". Kalenderen giver en notifikation, også når appen er lukket. Appen husker, hvilke påmindelser der allerede er lagt ind, så du kun får de nye næste gang.
-   **iPhone:** Tryk **Åbn i Kalender** og derefter **Tilføj alle**. Virker det ikke, så tryk **Send på mail**, send filen til dig selv, åbn mailen, tryk på filen og tryk **Tilføj alle**.
+   **iPhone, appen på hjemmeskærmen:** Tryk **Send på mail**, send filen til dig selv, åbn mailen, tryk på filen, og tryk **Tilføj alle**. iPhone tillader ikke, at en app på hjemmeskærmen åbner kalenderfilen direkte.
+   **iPhone i Safari:** Tryk **Åbn i Kalender** og derefter **Tilføj alle**.
 2. **Send status på mail**. Åbner din mailapp med en færdig oversigt til din egen adresse.
 3. **Daglig notifikation på Android**. Kun når appen er installeret via Chrome. Telefonen bestemmer selv tidspunktet. Virker ikke på iPhone.
 
@@ -72,7 +73,7 @@ Koden ligger i git-repository'et [Jannik-Raun/beredskab](https://github.com/Jann
 4. Se ændringerne igennem, og merge pull requesten. Pages udgiver den nye version på ca. et minut.
 5. Telefonerne henter den nye version i baggrunden og bruger den ved næste åbning. Ingen data bliver rørt.
 
-Ændrer du i `app.js`, `data.js`, `index.html` eller `styles.css`, så tæl `CACHE`-versionen i `sw.js` én op (fx `beredskab-v2` → `beredskab-v3`). Så rydder telefonerne den gamle cache.
+Ændrer du i `app.js`, `data.js`, `index.html` eller `styles.css`, så tæl versionen én op begge steder: `APP_VERSION` i `data.js` og `CACHE` i `sw.js` (fx `8` og `beredskab-v8` → `9` og `beredskab-v9`). Så rydder telefonerne den gamle cache, og nederst under Mere kan du se, hvilken version telefonen kører.
 
 **Repository'et er offentligt.** Læg aldrig personlige data, backupfiler eller kildematerialet fra mappen `Input` i det.
 
