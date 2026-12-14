@@ -213,6 +213,9 @@
     if (v.udloeb) {
       knapper += '<button class="btn btn-secondary btn-small" data-action="udskiftet" data-id="' + esc(v.id) + '">Udskiftet</button>';
     }
+    if (f) {
+      knapper += '<button class="btn btn-text btn-small" data-action="kal-vare" data-id="' + esc(v.id) + '" aria-label="Læg ' + esc(v.navn) + ' i kalenderen">Kalender</button>';
+    }
     if (v.antal > 0) {
       knapper += '<button class="btn btn-text btn-small" data-action="brugt" data-id="' + esc(v.id) + '">Brugt 1</button>';
     }
@@ -863,21 +866,25 @@
   }
 
   /* ---------- Kalender (.ics) ---------- */
+  function vareEvent(v, ctx) {
+    var f = ctx.frister[v.id];
+    if (!f) return null;
+    var imorgen = plusDage(ctx.idag, 1);
+    var dato = f.grund === 'udloeb' ? plusDage(f.dato, -state.settings.varselDage) : f.dato;
+    if (dato < imorgen) dato = imorgen;
+    return {
+      uid: v.id + '-' + f.grund + '-' + f.dato + '@beredskab', dato: dato,
+      titel: 'Beredskab: ' + (f.grund === 'udloeb' ? 'Udskift ' : 'Efterse ') + v.navn,
+      tekst: (f.grund === 'udloeb' ? 'Holdbar til ' + fmtDato(f.dato) + '. ' : 'Eftersyn ' + fmtDato(f.dato) + '. ') +
+        handlingsTip(v, f) + (v.placering ? ' Placering: ' + v.placering + '.' : '')
+    };
+  }
+
   function lavPaamindelser(alle, ctx) {
-    var s = state.settings, imorgen = plusDage(ctx.idag, 1), ud = [];
+    var s = state.settings, ud = [];
     state.varer.forEach(function (v) {
-      var f = ctx.frister[v.id];
-      if (!f) return;
-      var dato = f.grund === 'udloeb' ? plusDage(f.dato, -s.varselDage) : f.dato;
-      if (dato < imorgen) dato = imorgen;
-      var uid = v.id + '-' + f.grund + '-' + f.dato + '@beredskab';
-      if (!alle && s.eksporteret[uid]) return;
-      ud.push({
-        uid: uid, dato: dato,
-        titel: 'Beredskab: ' + (f.grund === 'udloeb' ? 'Udskift ' : 'Efterse ') + v.navn,
-        tekst: (f.grund === 'udloeb' ? 'Holdbar til ' + fmtDato(f.dato) + '. ' : 'Eftersyn ' + fmtDato(f.dato) + '. ') +
-          handlingsTip(v, f) + (v.placering ? ' Placering: ' + v.placering + '.' : '')
-      });
+      var e = vareEvent(v, ctx);
+      if (e && (alle || !s.eksporteret[e.uid])) ud.push(e);
     });
     var maanedlig = 'maanedligt-tjek@beredskab';
     if (alle || !s.eksporteret[maanedlig]) {
@@ -918,16 +925,13 @@
     var ctx = kontekst();
     var events = lavPaamindelser(alle, ctx);
     if (!events.length) { toast('Ingen nye påmindelser'); return; }
-    // iPhone: delingsmenuen kan ikke vælge Kalender. Åbn i stedet filen direkte, så iOS viser "Tilføj alle".
+    // iPhone: delingsmenuen kan ikke vælge Kalender. Hjælpesiden i Safari viser i stedet "Tilføj alle".
     if (erIOS) {
       kalVenter = events;
       document.getElementById('kalAntal').textContent = events.length + (events.length === 1 ? ' påmindelse' : ' påmindelser') + ' bliver lagt ind kl. 9.00:';
       document.getElementById('kalListe').innerHTML = events.slice().sort(function (a, b) { return a.dato < b.dato ? -1 : 1; }).map(function (e) {
         return '<li><span class="num">' + esc(fmtDato(e.dato)) + '</span><b>' + esc(e.titel) + '</b>' + (e.rrule ? '<small>Hver måned</small>' : '') + '</li>';
       }).join('');
-      var hjem = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-      // Mail virker begge steder og vises altid. "Åbn i Kalender" virker kun i Safari.
-      document.getElementById('kalSafari').hidden = hjem;
       kalenderDialog.showModal();
       return;
     }
@@ -946,12 +950,31 @@
     return gem();
   }
   // Gem først: navigationen kan ellers afbryde skrivningen til lageret
+  /* En app på iPhones hjemmeskærm må ikke åbne en kalenderfil. Hjælpesiden ligger uden for appens adresse,
+     så iPhone åbner den i et Safari-vindue, hvor det er tilladt. Påmindelserne står efter #, som aldrig sendes til serveren. */
+  var KAL_HJAELPER = 'https://jannik-raun.github.io/beredskab-kalender/';
+  function aabnIKalender(events) {
+    var url = KAL_HJAELPER + '#ics=' + encodeURIComponent(byggIcs(events));
+    markerEksporteret(events).then(render);
+    // window.open skal kaldes direkte i trykket, ellers blokeres vinduet
+    if (!window.open(url, '_blank')) location.href = url;
+  }
   function kalAabn() {
     if (!kalVenter) return;
-    var url = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(byggIcs(kalVenter));
     var ev = kalVenter; kalVenter = null;
     kalenderDialog.close();
-    markerEksporteret(ev).then(function () { location.href = url; });
+    aabnIKalender(ev);
+  }
+  function kalVare(id) {
+    var v = state.varer.find(function (x) { return x.id === id; });
+    var e = v && vareEvent(v, kontekst());
+    if (!e) return;
+    if (erIOS) { aabnIKalender([e]); return; }
+    leverFil('beredskab-' + v.navn.replace(/[^\wæøåÆØÅ-]+/g, '-').slice(0, 40) + '.ics', 'text/calendar', byggIcs([e]), true).then(function (ok) {
+      if (!ok) return;
+      markerEksporteret([e]).then(render);
+      toast('Åbn filen i din kalender');
+    });
   }
   function kalMail() {
     if (!kalVenter) return;
@@ -1109,6 +1132,7 @@
       case 'kalender': eksporterKalender(false); break;
       case 'kalender-alle': eksporterKalender(true); break;
       case 'kal-aabn': kalAabn(); break;
+      case 'kal-vare': kalVare(id); break;
       case 'kal-mail': kalMail(); break;
       case 'mail': sendMail(); break;
       case 'backup': lavBackup(); break;
