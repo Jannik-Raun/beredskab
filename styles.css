@@ -275,3 +275,10 @@ dialog.sheet form { padding: 20px 20px 16px; }
   .krav.stak .krav-knapper { flex-direction: row; align-items: center; margin: 0 0 0 auto; gap: 4px; }
   .krav.stak .krav-knapper .btn-text { padding-right: 10px; }
 }
+
+/* Egne kategorier på tjeklisten */
+.gruppe-titel { gap: 8px; }
+.gruppe-titel h3 { margin-right: auto; }
+.kat-knapper { display: flex; gap: 2px; }
+.kat-knapper .btn-small { min-height: 40px; padding: 4px 10px; }
+.tom-kat { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
