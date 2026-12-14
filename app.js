@@ -376,17 +376,28 @@
       '<p class="lead">Klar til ' + s.doegn + ' døgn for ' + personTekst(s.personer) + '. Mængderne følger din husstand, som du kan ændre under <button class="btn btn-text" style="padding:0;min-height:0" data-action="vis" data-view="mere">Mere</button>. Udløbne varer tæller ikke med.</p>' +
       '<p class="hint" style="margin-top:8px">' + (n ? 'Bygget på myndighedernes anbefalinger med ' + n + (n === 1 ? ' ændring' : ' ændringer') + '. ' : '') +
       'Tryk <b>Ret minimum</b> for at ændre, hvor meget du vil have, erstatte punktet med noget tilsvarende eller skjule det.</p>' +
-      '<div class="btn-row"><button class="btn btn-secondary" data-action="nyt-krav">+ Eget punkt</button></div>';
+      '<div class="btn-row"><button class="btn btn-secondary" data-action="nyt-krav">+ Eget punkt</button>' +
+      '<button class="btn btn-secondary" data-action="kat-ny">+ Ny kategori</button></div>';
 
     var pr = {};
     ctx.daekning.linjer.forEach(function (l) { (pr[l.krav.kat] = pr[l.krav.kat] || []).push(l); });
 
     katListe().forEach(function (kat) {
       var linjer = pr[kat.key];
-      if (!linjer) return;
+      // Dine egne kategorier vises også, når de er tomme, så du kan fylde dem
+      var katKnapper = kat.egen ? '<span class="kat-knapper"><button class="btn btn-text btn-small" data-action="kat-omdoeb" data-key="' + esc(kat.key) + '">Omdøb</button>' +
+        '<button class="btn btn-text btn-small danger" data-action="kat-slet" data-key="' + esc(kat.key) + '">Slet</button></span>' : '';
+      if (!linjer) {
+        if (kat.egen) {
+          h += '<div class="gruppe-titel"><h3>' + esc(kat.navn) + '</h3>' + katKnapper + '</div>' +
+            '<div class="card tom-kat"><p class="hint">Ingen punkter endnu.</p>' +
+            '<button class="btn btn-secondary btn-small" data-action="nyt-krav" data-kat="' + esc(kat.key) + '">+ Eget punkt</button></div>';
+        }
+        return;
+      }
       var paakraevet = linjer.filter(function (l) { return !l.krav.valgfri; });
       var opfyldt = paakraevet.filter(function (l) { return l.andel >= 1; }).length;
-      h += '<div class="gruppe-titel"><h3>' + esc(kat.navn) + '</h3><span class="muted num">' + opfyldt + ' af ' + paakraevet.length + '</span></div><ul class="liste">';
+      h += '<div class="gruppe-titel"><h3>' + esc(kat.navn) + '</h3>' + katKnapper + '<span class="muted num">' + opfyldt + ' af ' + paakraevet.length + '</span></div><ul class="liste">';
       linjer.forEach(function (l) {
         var k = l.krav;
         var tags = (k.valgfri ? '<span class="valgfri-tag">Valgfri</span>' : '') + kravTag(k);
@@ -468,19 +479,6 @@
       (kanPeriodisk ? '<div class="btn-row"><button class="btn btn-secondary" data-action="notifikation">' + (s.notifikation ? 'Daglig notifikation er slået til' : 'Slå daglig notifikation til') + '</button></div><p class="hint" style="margin-top:6px">Kun Android, når appen er installeret. Telefonen bestemmer selv tidspunktet.</p>' : '') +
       '</section>';
 
-    h += '<section class="card"><div class="label">Kategorier</div><h2>Dine kategorier</h2><div class="streg"></div>';
-    if (state.egneKategorier.length) {
-      h += '<ul class="kat-liste">' + state.egneKategorier.map(function (k) {
-        var n = antalIKategori(k.key);
-        return '<li><span><b>' + esc(k.navn) + '</b><small class="muted num">' + n + (n === 1 ? ' ting' : ' ting') + '</small></span>' +
-          '<span><button class="btn btn-text btn-small" data-action="kat-omdoeb" data-key="' + esc(k.key) + '">Omdøb</button>' +
-          '<button class="btn btn-text btn-small danger" data-action="kat-slet" data-key="' + esc(k.key) + '">Slet</button></span></li>';
-      }).join('') + '</ul>';
-    } else {
-      h += '<p class="hint">Saml dine ting, som det passer dig, fx Bil, Sommerhus eller Camping.</p>';
-    }
-    h += '<div class="btn-row"><button class="btn btn-secondary" data-action="kat-ny">+ Ny kategori</button></div></section>';
-
     h += '<section class="card"><div class="label">Backup</div><h2>Gem en kopi</h2><div class="streg"></div>' +
       '<p class="hint">Dine data ligger kun på denne enhed. Gem en backupfil, og læg den fx i OneDrive eller send den til din PC. Filen kan også indlæses på en ny telefon.</p>' +
       '<p class="item-meta" style="margin-top:8px">' + (s.sidsteBackup ? 'Sidste backup: ' + fmtDato(s.sidsteBackup.slice(0, 10)) : 'Ingen backup endnu') + ' · ' + state.varer.length + ' varer</p>' +
@@ -498,7 +496,7 @@
   /* Vejledning: kort og i den rækkefølge, man gør tingene */
   var VEJLEDNING = [
     ['Fortæl, hvem I er', 'Under <b>Mere</b>: antal personer, døgn, jodtabletter og dyr. Tjeklisten regner selv mængderne ud.'],
-    ['Læg det ind, du har', 'På <b>Tjeklisten</b>: tryk <b>+ Tilføj</b> ud for punktet. Skriv antal og holdbarhedsdato.<br>Noget, der ikke er på listen? Tryk den grønne <b>+ Tilføj</b>, og vælg <b>Andet</b>.<br>Egen kategori, fx Bil? Vælg <b>+ Ny kategori</b>.'],
+    ['Læg det ind, du har', 'På <b>Tjeklisten</b>: tryk <b>+ Tilføj</b> ud for punktet. Skriv antal og holdbarhedsdato.<br>Noget, der ikke er på listen? Tryk den grønne <b>+ Tilføj</b>, og vælg <b>Andet</b>.<br>Egen kategori, fx Bil? Tryk <b>+ Ny kategori</b> på tjeklisten.'],
     ['Sæt dit minimum', 'Synes du, myndighederne anbefaler for lidt? Tryk <b>Ret minimum</b> på tjeklisten.<br>Egne varer: skriv minimum i varen.'],
     ['Hold lageret frisk', '<b>Udskiftet</b>: ny dato. <b>Brugt 1</b>: én mindre. <b>Tjekket</b>: efter fx opladning.<br><b>Hverdag</b>-varer bruger du i køkkenet før datoen. <b>Kun beredskab</b> giver du væk i tide.'],
     ['Få besked i god tid', 'Under <b>Mere</b>: tryk <b>Læg påmindelser i kalenderen</b>. Gør det igen, når du har lagt nye varer ind.'],
@@ -748,14 +746,14 @@
     kravForm[f].addEventListener('change', opdaterKravBeregning);
   });
 
-  function aabnKrav(key) {
+  function aabnKrav(key, katKey) {
     var k = key ? krav.map[key] : null;
     var std = k ? (k.eget ? null : KRAV_MAP[k.key]) : null;
     kravForm.reset();
     kravForm.key.value = k ? k.key : '';
     kravForm.navn.value = k ? k.navn : '';
     kravKat.innerHTML = katOptions();
-    kravForm.kat.value = k ? k.kat : 'mad';
+    kravForm.kat.value = k ? k.kat : (KAT_MAP[katKey] ? katKey : 'mad');
     kravForm.type.value = k ? k.type : 'fast';
     // Myndighedernes mad-mængder er delt med 3 døgn. Vis én decimal i stedet for 166,666…
     kravForm.maengde.value = k && k.type !== 'opgave' ? Math.round(k.maengde * 10) / 10 : 1;
@@ -1078,11 +1076,11 @@
       case 'notifikation': slaaNotifikationTil(); break;
       case 'ret-krav': aabnKrav(el.dataset.key); break;
       case 'ret-krav-fra-vare': if (krav.map[kravSelect.value]) aabnKrav(kravSelect.value); break;
-      case 'nyt-krav': aabnKrav(null); break;
+      case 'nyt-krav': aabnKrav(null, el.dataset.kat); break;
       case 'krav-skjul': skjulKrav(); break;
       case 'krav-gendan': gendanKrav(); break;
       case 'krav-vis': visKrav(el.dataset.key); break;
-      case 'kat-ny': if (nyKategori()) render(); break;
+      case 'kat-ny': if (nyKategori()) { render(); if (ui.view === 'tjekliste') window.scrollTo(0, document.body.scrollHeight); } break;
       case 'kat-omdoeb': omdoebKategori(el.dataset.key); break;
       case 'kat-slet': sletKategori(el.dataset.key); break;
     }
