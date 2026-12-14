@@ -250,7 +250,8 @@
         '<p>1. Gå tjeklisten igennem, og tryk <b>+ Tilføj</b> ud for det, du allerede har.</p>' +
         '<p>2. Skriv holdbarhedsdatoen på madvarer, vand og batterier.</p>' +
         '<p>3. Læg påmindelser i din kalender under <b>Mere</b>, og tag en backup.</p>' +
-        '<div class="btn-row"><button class="btn btn-primary" data-action="vis" data-view="tjekliste">Åbn tjeklisten</button></div>' +
+        '<div class="btn-row"><button class="btn btn-primary" data-action="vis" data-view="tjekliste">Åbn tjeklisten</button>' +
+        '<button class="btn btn-secondary" data-action="vis" data-view="vejledning">Læs vejledningen</button></div>' +
         '</section>';
       return h;
     }
@@ -431,7 +432,9 @@
     var s = state.settings;
     var nye = lavPaamindelser(false, ctx).length;
     var kanPeriodisk = 'serviceWorker' in navigator && 'periodicSync' in (window.ServiceWorkerRegistration ? ServiceWorkerRegistration.prototype : {});
-    var h = '<div class="label">Mere</div><h1>Indstillinger</h1><div class="streg" style="margin-top:10px"></div><div class="grid-2">';
+    var h = '<div class="label">Mere</div><h1>Indstillinger</h1><div class="streg" style="margin-top:10px"></div>' +
+      '<div class="banner"><p><b>Ny her?</b> Kom i gang på fem minutter.</p>' +
+      '<button class="btn btn-primary btn-small" data-action="vis" data-view="vejledning">Læs vejledningen</button></div><div class="grid-2">';
 
     h += '<section class="card"><div class="label">Husstand</div><h2>Hvem skal klare sig?</h2><div class="streg"></div><div class="indst">' +
       '<label for="s-personer">Personer i husstanden</label><input id="s-personer" type="number" inputmode="numeric" min="1" max="20" data-setting="personer" value="' + s.personer + '">' +
@@ -466,9 +469,34 @@
     return h;
   }
 
+  /* Vejledning: kort og i den rækkefølge, man gør tingene */
+  var VEJLEDNING = [
+    ['Fortæl, hvem I er', 'Under <b>Mere</b>: antal personer, døgn, jodtabletter og dyr. Tjeklisten regner selv mængderne ud.'],
+    ['Læg det ind, du har', 'På <b>Tjeklisten</b>: tryk <b>+ Tilføj</b> ud for punktet. Skriv antal og holdbarhedsdato.<br>Noget, der ikke er på listen? Tryk <b>+ Tilføj</b> øverst, og vælg <b>Andet</b>.'],
+    ['Sæt dit minimum', 'Synes du, myndighederne anbefaler for lidt? Tryk <b>Ret minimum</b> på tjeklisten.<br>Egne varer: skriv minimum i varen.'],
+    ['Hold lageret frisk', '<b>Udskiftet</b>: ny dato. <b>Brugt 1</b>: én mindre. <b>Tjekket</b>: efter fx opladning.<br><b>Hverdag</b>-varer bruger du i køkkenet før datoen. <b>Kun beredskab</b> giver du væk i tide.'],
+    ['Få besked i god tid', 'Under <b>Mere</b>: tryk <b>Læg påmindelser i kalenderen</b>. Gør det igen, når du har lagt nye varer ind.'],
+    ['Tag backup', 'Dine data ligger kun på telefonen. Under <b>Mere</b>: tryk <b>Gem backup</b>, og læg filen i fx OneDrive. Én gang om måneden.']
+  ];
+
+  function visVejledning() {
+    var h = '<div class="label">Vejledning</div><h1>Sådan bruger du appen</h1><div class="streg" style="margin-top:10px"></div>' +
+      '<p class="lead">Seks trin. Fem minutter. Så har du overblikket.</p><ol class="trin">';
+    VEJLEDNING.forEach(function (t, i) {
+      h += '<li class="card"><span class="trin-nr num">' + (i + 1) + '</span><div><h3>' + t[0] + '</h3><p>' + t[1] + '</p></div></li>';
+    });
+    h += '</ol><section class="card" style="margin-top:16px;max-width:720px"><div class="label">Farverne</div>' +
+      '<ul class="farver"><li><span class="status kritisk">Mangler</span> Gør noget nu</li>' +
+      '<li><span class="status advarsel">Snart</span> Gør noget snart</li>' +
+      '<li><span class="status ok">✓ Ok</span> Alt er godt</li></ul></section>' +
+      '<div class="btn-row"><button class="btn btn-primary" data-action="vis" data-view="tjekliste">Åbn tjeklisten</button>' +
+      '<button class="btn btn-secondary" data-action="vis" data-view="mere">Til Mere</button></div>';
+    return h;
+  }
+
   function render() {
     var ctx = kontekst();
-    var fn = { overblik: visOverblik, lager: visLager, tjekliste: visTjekliste, mere: visMere }[ui.view];
+    var fn = { overblik: visOverblik, lager: visLager, tjekliste: visTjekliste, mere: visMere, vejledning: visVejledning }[ui.view];
     view.innerHTML = fn(ctx);
     document.querySelectorAll('.tab').forEach(function (t) {
       if (t.dataset.view === ui.view) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
@@ -1010,7 +1038,7 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
 
   /* ---------- Start ---------- */
-  var VISNINGER = ['overblik', 'lager', 'tjekliste', 'mere'];
+  var VISNINGER = ['overblik', 'lager', 'tjekliste', 'mere', 'vejledning'];
   var startView = location.hash.slice(1);
   if (VISNINGER.indexOf(startView) >= 0) ui.view = startView;
 

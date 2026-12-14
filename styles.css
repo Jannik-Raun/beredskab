@@ -235,3 +235,14 @@ dialog.sheet form { padding: 20px 20px 16px; }
 #kravMinimumTekst { font-size: 15px; font-weight: 700; color: var(--sig); }
 .krav-knapper { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-top: 8px; }
 .krav-knapper .btn-text { padding-right: 0; }
+
+/* Vejledning */
+.trin { list-style: none; display: grid; gap: 10px; margin-top: 16px; max-width: 720px; }
+.trin > li.card { margin: 0; }
+.trin > li { display: flex; gap: 14px; align-items: flex-start; margin: 0; }
+.trin-nr { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--sig); color: var(--sig-ink); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.trin h3 { font-size: 16px; margin: 4px 0 4px; }
+.trin p { color: var(--ink-2); font-size: 15px; }
+.farver { list-style: none; display: grid; gap: 8px; margin-top: 4px; }
+.farver li { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.farver .status { min-width: 84px; justify-content: center; }
