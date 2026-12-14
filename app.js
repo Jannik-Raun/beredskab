@@ -388,7 +388,7 @@
         var chip = l.andel >= 1 ? '<span class="status ok">✓ Ok</span>'
           : l.har > 0 ? '<span class="status advarsel">Delvist</span>'
           : (k.valgfri ? '<span class="status neutral">Ikke tilføjet</span>' : '<span class="status kritisk">Mangler</span>');
-        h += '<li><div class="krav"><div class="krav-main">' +
+        h += '<li><div class="krav stak"><div class="krav-main">' +
           '<div class="item-navn">' + esc(k.navn) + tags + '</div>' +
           '<div class="krav-maengde">Har ' + fmtMaengde(l.har, k.enhed) + ' · minimum ' + fmtMaengde(l.maal, k.enhed) + '</div>' +
           '<div class="bar lille"><span class="' + niveau + '" style="width:' + Math.round(l.andel * 100) + '%"></span></div>' +
@@ -408,7 +408,7 @@
           var m = ctx.minima[v.id], enhed = enhedFor(v), andel = Math.min(1, m.har / m.min);
           var niveau = andel >= 1 ? 'ok' : m.har > 0 ? 'delvis' : 'mangler';
           var chip = andel >= 1 ? '<span class="status ok">✓ Ok</span>' : m.har > 0 ? '<span class="status advarsel">Delvist</span>' : '<span class="status kritisk">Mangler</span>';
-          return '<li><div class="krav"><div class="krav-main"><div class="item-navn">' + esc(v.navn) + '</div>' +
+          return '<li><div class="krav stak"><div class="krav-main"><div class="item-navn">' + esc(v.navn) + '</div>' +
             '<div class="krav-maengde">Har ' + fmtMaengde(m.har, enhed) + ' · minimum ' + fmtMaengde(m.min, enhed) + '</div>' +
             '<div class="bar lille"><span class="' + niveau + '" style="width:' + Math.round(andel * 100) + '%"></span></div></div>' +
             '<div class="item-side">' + chip + '<div class="krav-knapper"><button class="btn btn-text btn-small" data-action="rediger" data-id="' + esc(v.id) + '">Ret minimum</button></div></div></div></li>';
@@ -419,7 +419,7 @@
     if (skjulte.length) {
       h += '<div class="gruppe-titel"><h3>Skjulte punkter</h3><span class="muted num">' + skjulte.length + '</span></div><ul class="liste">' +
         skjulte.map(function (k) {
-          return '<li><div class="krav"><div class="krav-main"><div class="item-navn">' + esc(k.navn) + '</div>' +
+          return '<li><div class="krav stak"><div class="krav-main"><div class="item-navn">' + esc(k.navn) + '</div>' +
             '<div class="krav-maengde">' + esc(KAT_MAP[k.kat] ? KAT_MAP[k.kat].navn : '') + '</div></div>' +
             '<div class="item-side"><button class="btn btn-secondary btn-small" data-action="krav-vis" data-key="' + esc(k.key) + '">Vis igen</button></div></div></li>';
         }).join('') + '</ul>';
@@ -472,7 +472,7 @@
   /* Vejledning: kort og i den rækkefølge, man gør tingene */
   var VEJLEDNING = [
     ['Fortæl, hvem I er', 'Under <b>Mere</b>: antal personer, døgn, jodtabletter og dyr. Tjeklisten regner selv mængderne ud.'],
-    ['Læg det ind, du har', 'På <b>Tjeklisten</b>: tryk <b>+ Tilføj</b> ud for punktet. Skriv antal og holdbarhedsdato.<br>Noget, der ikke er på listen? Tryk <b>+ Tilføj</b> øverst, og vælg <b>Andet</b>.'],
+    ['Læg det ind, du har', 'På <b>Tjeklisten</b>: tryk <b>+ Tilføj</b> ud for punktet. Skriv antal og holdbarhedsdato.<br>Noget, der ikke er på listen? Tryk den grønne <b>+ Tilføj</b>, og vælg <b>Andet</b>.'],
     ['Sæt dit minimum', 'Synes du, myndighederne anbefaler for lidt? Tryk <b>Ret minimum</b> på tjeklisten.<br>Egne varer: skriv minimum i varen.'],
     ['Hold lageret frisk', '<b>Udskiftet</b>: ny dato. <b>Brugt 1</b>: én mindre. <b>Tjekket</b>: efter fx opladning.<br><b>Hverdag</b>-varer bruger du i køkkenet før datoen. <b>Kun beredskab</b> giver du væk i tide.'],
     ['Få besked i god tid', 'Under <b>Mere</b>: tryk <b>Læg påmindelser i kalenderen</b>. Gør det igen, når du har lagt nye varer ind.'],

@@ -246,3 +246,32 @@ dialog.sheet form { padding: 20px 20px 16px; }
 .farver { list-style: none; display: grid; gap: 8px; margin-top: 4px; }
 .farver li { display: flex; gap: 10px; align-items: center; font-size: 14px; }
 .farver .status { min-width: 84px; justify-content: center; }
+
+/* ---------- Telefon ---------- */
+.tab-ikon { display: none; }
+@media (max-width: 720px) {
+  /* Bundmenu med ikoner */
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .tab-ikon { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tab-ikon circle { fill: currentColor; stroke: none; }
+
+  /* "+ Tilføj" nederst til højre, hvor tommelfingeren er */
+  .btn-add {
+    position: fixed; z-index: 15; right: 16px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+    min-height: 56px; padding: 0 22px; border-radius: 28px; font-size: 16px;
+    box-shadow: 0 4px 14px rgba(8,20,13,.35);
+  }
+  body { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 88px); }
+  .toast { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 84px); }
+
+  /* Knapper, der er til at ramme (min. 44 px) */
+  .btn-small { min-height: 44px; padding: 8px 14px; font-size: 14px; }
+  .btn-text.btn-small { padding: 8px 10px; }
+  .chip { min-height: 40px; padding: 8px 14px; }
+
+  /* Tjeklisten: tekst i fuld bredde, status og knapper på linjen under */
+  .krav.stak { flex-direction: column; gap: 10px; }
+  .krav.stak > .item-side { display: flex; align-items: center; gap: 8px; width: 100%; white-space: normal; text-align: left; }
+  .krav.stak .krav-knapper { flex-direction: row; align-items: center; margin: 0 0 0 auto; gap: 4px; }
+  .krav.stak .krav-knapper .btn-text { padding-right: 10px; }
+}
