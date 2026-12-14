@@ -30,6 +30,7 @@ Ting uden holdbarhedsdato, fx powerbanks, kan få et **eftersyn** hver 1., 3., 6
 SMS og automatisk mail kræver en server, der kører hver dag. Appen bruger i stedet:
 
 1. **Kalenderen på telefonen** (primær). Under Mere trykker du "Læg påmindelser i kalenderen". Appen laver en kalenderfil med én påmindelse pr. vare, X dage før udløb (standard 60), plus et månedligt "Tjek dit beredskab". Kalenderen giver en notifikation, også når appen er lukket. Appen husker, hvilke påmindelser der allerede er lagt ind, så du kun får de nye næste gang.
+   **iPhone:** Tryk **Åbn i Kalender** og derefter **Tilføj alle**. Virker det ikke, så tryk **Send på mail**, send filen til dig selv, åbn mailen, tryk på filen og tryk **Tilføj alle**.
 2. **Send status på mail**. Åbner din mailapp med en færdig oversigt til din egen adresse.
 3. **Daglig notifikation på Android**. Kun når appen er installeret via Chrome. Telefonen bestemmer selv tidspunktet. Virker ikke på iPhone.
 

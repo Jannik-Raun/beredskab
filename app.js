@@ -917,12 +917,44 @@
     var ctx = kontekst();
     var events = lavPaamindelser(alle, ctx);
     if (!events.length) { toast('Ingen nye påmindelser'); return; }
-    // iPhone: delingsmenuen virker også i hjemmeskærm-appen, hvor downloads er upålidelige
+    // iPhone: delingsmenuen kan ikke vælge Kalender. Åbn i stedet filen direkte, så iOS viser "Tilføj alle".
+    if (erIOS) {
+      kalVenter = events;
+      document.getElementById('kalAntal').textContent = events.length + (events.length === 1 ? ' påmindelse' : ' påmindelser') + ' er klar.';
+      kalenderDialog.showModal();
+      return;
+    }
     leverFil('beredskab-paamindelser.ics', 'text/calendar', byggIcs(events), true).then(function (ok) {
       if (!ok) return;
       events.forEach(function (e) { state.settings.eksporteret[e.uid] = true; });
       gem(); render();
       toast(erIOS ? 'Åbn filen fra Filer eller Mail, og tryk "Tilføj alle"' : 'Åbn filen i din kalender');
+    });
+  }
+
+  var kalenderDialog = document.getElementById('kalenderDialog');
+  var kalVenter = null;
+  function markerEksporteret(events) {
+    events.forEach(function (e) { state.settings.eksporteret[e.uid] = true; });
+    return gem();
+  }
+  // Gem først: navigationen kan ellers afbryde skrivningen til lageret
+  function kalAabn() {
+    if (!kalVenter) return;
+    var url = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(byggIcs(kalVenter));
+    var ev = kalVenter; kalVenter = null;
+    kalenderDialog.close();
+    markerEksporteret(ev).then(function () { location.href = url; });
+  }
+  function kalMail() {
+    if (!kalVenter) return;
+    var ev = kalVenter;
+    leverFil('beredskab-paamindelser.ics', 'text/calendar', byggIcs(ev), true).then(function (ok) {
+      if (!ok) return;
+      kalVenter = null;
+      kalenderDialog.close();
+      markerEksporteret(ev).then(render);
+      toast('Vælg Mail, og send filen til dig selv');
     });
   }
 
@@ -1069,6 +1101,8 @@
       case 'filter-lager': ui.filter = el.dataset.filter; skiftVisning('lager'); break;
       case 'kalender': eksporterKalender(false); break;
       case 'kalender-alle': eksporterKalender(true); break;
+      case 'kal-aabn': kalAabn(); break;
+      case 'kal-mail': kalMail(); break;
       case 'mail': sendMail(); break;
       case 'backup': lavBackup(); break;
       case 'import': importFil.click(); break;
@@ -1116,7 +1150,7 @@
   });
 
   // Luk dialog ved klik på baggrunden
-  [vareDialog, udskiftDialog, kravDialog].forEach(function (d) {
+  [vareDialog, udskiftDialog, kravDialog, kalenderDialog].forEach(function (d) {
     d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
   });
 
