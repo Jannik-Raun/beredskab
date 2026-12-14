@@ -874,7 +874,7 @@
       if (!alle && s.eksporteret[uid]) return;
       ud.push({
         uid: uid, dato: dato,
-        titel: f.grund === 'udloeb' ? 'Udskift: ' + v.navn : 'Efterse: ' + v.navn,
+        titel: 'Beredskab: ' + (f.grund === 'udloeb' ? 'Udskift ' : 'Efterse ') + v.navn,
         tekst: (f.grund === 'udloeb' ? 'Holdbar til ' + fmtDato(f.dato) + '. ' : 'Eftersyn ' + fmtDato(f.dato) + '. ') +
           handlingsTip(v, f) + (v.placering ? ' Placering: ' + v.placering + '.' : '')
       });
@@ -882,7 +882,7 @@
     var maanedlig = 'maanedligt-tjek@beredskab';
     if (alle || !s.eksporteret[maanedlig]) {
       var d = fraIso(ctx.idag); d.setDate(1); d.setMonth(d.getMonth() + 1);
-      ud.push({ uid: maanedlig, dato: isoDato(d), titel: 'Tjek dit beredskab', tekst: 'Åbn appen Beredskab, og se om noget skal udskiftes eller oplades.', rrule: 'FREQ=MONTHLY' });
+      ud.push({ uid: maanedlig, dato: isoDato(d), titel: 'Beredskab: Tjek dit lager', tekst: 'Åbn appen Beredskab, og se om noget skal udskiftes eller oplades.', rrule: 'FREQ=MONTHLY' });
     }
     return ud;
   }
@@ -921,7 +921,10 @@
     // iPhone: delingsmenuen kan ikke vælge Kalender. Åbn i stedet filen direkte, så iOS viser "Tilføj alle".
     if (erIOS) {
       kalVenter = events;
-      document.getElementById('kalAntal').textContent = events.length + (events.length === 1 ? ' påmindelse' : ' påmindelser') + ' er klar.';
+      document.getElementById('kalAntal').textContent = events.length + (events.length === 1 ? ' påmindelse' : ' påmindelser') + ' bliver lagt ind kl. 9.00:';
+      document.getElementById('kalListe').innerHTML = events.slice().sort(function (a, b) { return a.dato < b.dato ? -1 : 1; }).map(function (e) {
+        return '<li><span class="num">' + esc(fmtDato(e.dato)) + '</span><b>' + esc(e.titel) + '</b>' + (e.rrule ? '<small>Hver måned</small>' : '') + '</li>';
+      }).join('');
       var hjem = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
       document.getElementById('kalSafari').hidden = hjem;
       document.getElementById('kalHjem').hidden = !hjem;

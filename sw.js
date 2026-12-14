@@ -1,7 +1,7 @@
 /* Service worker: offline-cache og daglig tjek (Periodic Background Sync, kun Android/Chromium). */
 importScripts('data.js');
 
-var CACHE = 'beredskab-v8'; // Skal matche APP_VERSION i data.js
+var CACHE = 'beredskab-v9'; // Skal matche APP_VERSION i data.js
 var FILER = ['./', 'index.html', 'styles.css', 'app.js', 'data.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
