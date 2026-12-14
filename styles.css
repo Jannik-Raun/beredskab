@@ -275,3 +275,8 @@ dialog.sheet form { padding: 20px 20px 16px; }
   .krav.stak .krav-knapper { flex-direction: row; align-items: center; margin: 0 0 0 auto; gap: 4px; }
   .krav.stak .krav-knapper .btn-text { padding-right: 10px; }
 }
+
+/* Egne kategorier under Mere */
+.kat-liste { list-style: none; border-top: 1px solid var(--line); }
+.kat-liste li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.kat-liste small { display: block; font-size: 12px; }
